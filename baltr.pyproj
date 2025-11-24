@@ -1,0 +1,119 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>a26daa05-5514-475c-a0af-8c09007cf923</ProjectGuid>
+    <ProjectHome>.</ProjectHome>
+    <ProjectTypeGuids>{1b580a1a-fdb3-4b32-83e1-6407eb2722e6};{349c5851-65df-11da-9384-00065b846f21};{888888a0-9f3d-457c-b088-3a5042f75d52}</ProjectTypeGuids>
+    <StartupFile>
+    </StartupFile>
+    <SearchPath>
+    </SearchPath>
+    <WorkingDirectory>.</WorkingDirectory>
+    <LaunchProvider>Web launcher</LaunchProvider>
+    <WebBrowserUrl>http://localhost</WebBrowserUrl>
+    <OutputPath>.</OutputPath>
+    <SuppressCollectPythonCloudServiceFiles>true</SuppressCollectPythonCloudServiceFiles>
+    <Name>baltr</Name>
+    <RootNamespace>baltr</RootNamespace>
+    <SuppressEnvironmentCreationPrompt>True</SuppressEnvironmentCreationPrompt>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DebugSymbols>true</DebugSymbols>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DebugSymbols>true</DebugSymbols>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="alembic\env.py" />
+    <Compile Include="alembic\versions\106ff2350263_add_message.py" />
+    <Compile Include="alembic\versions\7ecdc42e39d1_add_tasks.py" />
+    <Compile Include="alembic\versions\95cfb71b3784_add_user_context.py" />
+    <Compile Include="alembic\versions\d106cf71d206_init_schema.py" />
+    <Compile Include="app\api\deps.py" />
+    <Compile Include="app\api\message.py" />
+    <Compile Include="app\api\task.py" />
+    <Compile Include="app\api\user.py" />
+    <Compile Include="app\api\user_context.py" />
+    <Compile Include="app\core\config.py" />
+    <Compile Include="app\core\security.py" />
+    <Compile Include="app\crud\message.py" />
+    <Compile Include="app\crud\user.py" />
+    <Compile Include="app\crud\user_context.py" />
+    <Compile Include="app\db\base.py" />
+    <Compile Include="app\db\session.py" />
+    <Compile Include="app\main.py" />
+    <Compile Include="app\models\message.py" />
+    <Compile Include="app\models\task.py" />
+    <Compile Include="app\models\user_context.py" />
+    <Compile Include="app\models\user.py" />
+    <Compile Include="app\schemas\message.py" />
+    <Compile Include="app\schemas\task.py" />
+    <Compile Include="app\schemas\user.py" />
+    <Compile Include="app\schemas\user_context.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="alembic\" />
+    <Folder Include="alembic\versions\" />
+    <Folder Include="app\" />
+    <Folder Include="app\api\" />
+    <Folder Include="app\core\" />
+    <Folder Include="app\db\" />
+    <Folder Include="app\models\" />
+    <Folder Include="app\crud\" />
+    <Folder Include="app\schemas\" />
+    <Folder Include="app\utils\" />
+    <Folder Include="app\services\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include=".env" />
+    <Content Include="alembic.ini" />
+    <Content Include="alembic\README" />
+    <Content Include="alembic\script.py.mako" />
+    <Content Include="app\crud\task.py" />
+    <Content Include="requirements.txt" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.Web.targets" />
+  <!-- Specify pre- and post-build commands in the BeforeBuild and 
+       AfterBuild targets below. -->
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <AutoAssignPort>True</AutoAssignPort>
+          <UseCustomServer>True</UseCustomServer>
+          <CustomServerUrl>http://localhost</CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}" User="">
+        <WebProjectProperties>
+          <StartPageUrl>
+          </StartPageUrl>
+          <StartAction>CurrentPage</StartAction>
+          <AspNetDebugging>True</AspNetDebugging>
+          <SilverlightDebugging>False</SilverlightDebugging>
+          <NativeDebugging>False</NativeDebugging>
+          <SQLDebugging>False</SQLDebugging>
+          <ExternalProgram>
+          </ExternalProgram>
+          <StartExternalURL>
+          </StartExternalURL>
+          <StartCmdLineArguments>
+          </StartCmdLineArguments>
+          <StartWorkingDirectory>
+          </StartWorkingDirectory>
+          <EnableENC>False</EnableENC>
+          <AlwaysStartWebServerOnDebug>False</AlwaysStartWebServerOnDebug>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+</Project>
