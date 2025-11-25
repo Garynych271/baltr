@@ -8,10 +8,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, "..", ".env"))
 
 from app.db.session import Base
-from app.models.user import User
-from app.models.user_context import UserContext
-from app.models.task import Task
-from app.models.message  import Message
+import app.db.base
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

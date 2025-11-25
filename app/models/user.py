@@ -17,6 +17,7 @@ class User(Base):
     context = relationship("UserContext", back_populates="user", uselist=False)
     tasks= relationship("Task", back_populates="user")
     messages = relationship("Message", back_populates="user")
+    deadlines = relationship("Deadline", back_populates="user")
 
 
 

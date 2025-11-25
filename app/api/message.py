@@ -9,7 +9,7 @@ from app.crud.message import create_message, get_messages_by_user, get_message, 
 router = APIRouter(prefix="/messages", tags=["messages"])
 
 @router.post("/", response_model=MessageRead)
-def create_message_route(data: MessageCreate, db: Session = Depends(get_db)):
+def create_message_roыute(data: MessageCreate, db: Session = Depends(get_db)):
     return create_message(db, data)
 
 @router.get("/{message_id}", response_model=MessageRead)
