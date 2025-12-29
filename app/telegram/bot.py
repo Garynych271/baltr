@@ -33,7 +33,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Я балтр, да да. Пока умею только отвечать."
     )
 
-
+"""
 async def get_messаge_for_chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     db = SessionLocal()
     try:
@@ -42,11 +42,11 @@ async def get_messаge_for_chat(update: Update, context: ContextTypes.DEFAULT_TY
         db.close()
     last = messages[-1]
     await update.message.reply_text(last.text)
-
+"""
 def main():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("get_messge_for_chat", get_messаge_for_chat))
+    # app.add_handler(CommandHandler("get_messge_for_chat", get_messаge_for_chat))
     app.run_polling()
 
 if __name__ == "__main__":
