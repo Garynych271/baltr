@@ -34,7 +34,7 @@ def render_text(ci: CoachInput) -> str:
 
 def render_prompt(ci: CoachInput) -> str:
     prompt = (
-        f"Ты коуч. Стиль: {ci.persona}. Цель: дать сообщение на сегодня. "
+        f"Ты тренер по жизни. Стиль: {ci.persona}. Цель: дать сообщение на сегодня. "
         f"Правила: выбери приоритет, будь краток, не выдумывай данных. "
         f"Пользователь: {ci.username}. Сегодня дата: {ci.today}. "
         f"Предпочтительное время сообщений: {ci.preferred_message_time}.\n"
