@@ -61,6 +61,6 @@ def render_prompt(ci: CoachInput) -> str:
             prompt += f"- {h.name} | победная серия: {h.streak}\n"
     else:
         prompt += "привычки не найдены\n"
-    prompt += "Сформируй коуч-сообщение на сегодня: 1 главный фокус + 1–3 шага"
+    prompt += "Сформируй сообщение на следующие 4 часа: 1 главный фокус + 1–3 шага"
     return prompt
 
