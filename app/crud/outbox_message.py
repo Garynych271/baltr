@@ -1,5 +1,8 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import or_, and_
 from app.models.OutboxMessage import OutboxMessage
+from datetime import datetime, timedelta, timezone
+
 
 def has_inflight(db: Session, user_id: int) -> bool:
     user = db.query(OutboxMessage).filter(OutboxMessage.user_id == user_id, OutboxMessage.status.in_(["pending", "processing", "failed"])).first()
@@ -19,15 +22,21 @@ def create_outbox(db: Session, user_id: int, text: str) -> OutboxMessage:
 
 def claim_pending(db: Session) -> list[OutboxMessage]:
     MAX_ATTEMPTS = 5
-    items  = db.query(OutboxMessage).filter(
-        OutboxMessage.status.in_(["pending", "git"]),
-        OutboxMessage.attempts < MAX_ATTEMPTS
+    LEASE_TIMEOUT = timedelta(minutes=15)
+    now = datetime.utcnow()
+    lease_deadline = now - LEASE_TIMEOUT
+
+    items = db.query(OutboxMessage).filter(
+        OutboxMessage.attempts < MAX_ATTEMPTS,
+        or_(
+            OutboxMessage.status.in_(["pending", "failed"]),
+            and_(
+                OutboxMessage.status == "processing",
+                OutboxMessage.created_at < lease_deadline)
+        )
         ).order_by(OutboxMessage.created_at.asc()).limit(10).all()
     for i in items:
-        if i.attempts < MAX_ATTEMPTS:
-            i.status = "processing"
-        else:
-            i.status = "dead"
+        i.status = "processing"            
     db.commit()
     return items 
 
