@@ -3,11 +3,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 import app.models
 from app.db.session import SessionLocal
 from app.crud.message import get_messages_by_user
-from app.crud.user import get_user_by_telegram_user_id, create_user_from_telegram, update_telegram_chat_id
+from app.crud.user import get_user_by_telegram_user_id, create_user_from_telegram, update_telegram_chat_id, get_user
 
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -33,20 +33,24 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Я балтр, да да. Пока умею только отвечать."
     )
 
-"""
-async def get_messаge_for_chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     db = SessionLocal()
+    tg_user_id = update.effective_user.id
     try:
-        messages = get_messages_by_user(db, 1)
+        user = get_user_by_telegram_user_id(db, tg_user_id)
+        if user and user.is_delivery_blocked:
+            user.is_delivery_blocked = False
+            db.commit()
     finally:
         db.close()
-    last = messages[-1]
-    await update.message.reply_text(last.text)
-"""
+
+
+
 def main():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
-    # app.add_handler(CommandHandler("get_messge_for_chat", get_messаge_for_chat))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     app.run_polling()
 
 if __name__ == "__main__":
