@@ -2,11 +2,11 @@
 
 ## Backlog
 - [ ] Backoff (next_attempt_at)
-- [ ] Probe / blocked (delivery_blocked)
 
 ## Doing
-- [ ] Lease timeout (processing recovery)
+- [ ] Probe / blocked (delivery_blocked)
 
 ## Review
 
 ## Done
+- [ ] Lease timeout (processing recovery)

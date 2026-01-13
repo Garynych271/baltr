@@ -53,6 +53,7 @@ async def handle_outbox_item(db: Session, item):
         err = str(e).lower()
         if any(p in err for p in error_list):
             item.status = "dead"
+            item.user.is_delivery_blocked = True
         else:
             item.status = "failed"
         item.last_error = str(e)

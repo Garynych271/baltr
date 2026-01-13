@@ -1,5 +1,5 @@
 import calendar  
-from sqlalchemy import Column, DateTime, Integer, String, func, BigInteger
+from sqlalchemy import Column, DateTime, Integer, String, func, BigInteger, Boolean
 from app.db.session import Base
 from sqlalchemy.orm import relationship
 
@@ -23,6 +23,7 @@ class User(Base):
     telegram_user_id = Column(BigInteger, unique=True, nullable=True)
     telegram_chat_id = Column(BigInteger, index=True, nullable=True)
     auth_provider = Column(String(20), nullable=False, server_default="local") 
+    is_delivery_blocked = Column(Boolean, nullable=False, server_default="false", default=False)
 
 
 
