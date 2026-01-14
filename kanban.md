@@ -1,12 +1,12 @@
 # Kanban — Baltr
 
 ## Backlog
-- [ ] Backoff (next_attempt_at)
 
 ## Doing
-- [ ] Probe / blocked (delivery_blocked)
+- [ ] Backoff (next_attempt_at)
 
 ## Review
 
 ## Done
 - [ ] Lease timeout (processing recovery)
+- [ ] Probe / blocked (delivery_blocked)

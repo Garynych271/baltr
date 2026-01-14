@@ -13,7 +13,7 @@ class OutboxMessage(Base):
     last_error = Column(String(1000), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
-
+    next_attempt_at = Column(DateTime, server_default=func.now(), nullable=False)
     user = relationship("User", back_populates="outbox_messages")    
 
 

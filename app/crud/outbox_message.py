@@ -28,6 +28,7 @@ def claim_pending(db: Session) -> list[OutboxMessage]:
 
     items = db.query(OutboxMessage).filter(
         OutboxMessage.attempts < MAX_ATTEMPTS,
+        OutboxMessage.next_attempt_at < now,
         or_(
             OutboxMessage.status.in_(["pending", "failed"]),
             and_(
