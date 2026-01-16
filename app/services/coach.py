@@ -13,8 +13,9 @@ def send_text(db: Session, user_id: int):
         return None
     
     last = get_last_message_by_user(db, user_id)
-    if last and (datetime.now(timezone.utc) - last.created_at) < timedelta(hours=4):
-        return None
+    if last and last.role == "assistant":
+        if (datetime.now(timezone.utc) - last.created_at) < timedelta(hours=4):
+            return None
     
     ci = build_coach_input(db, user_id)
     if ci is None:

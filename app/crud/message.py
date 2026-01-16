@@ -19,7 +19,7 @@ def get_message(db: Session, message_id: int) -> Message | None:
     return db.query(Message).filter(Message.id == message_id).first()
 
 def get_messages_by_user(db: Session, user_id: int):
-    return db.query(Message).filter(Message.user_id == user_id).all()
+    return db.query(Message).filter(Message.user_id == user_id).order_by(Message.id.desc).limit(10).all()
 
 def get_last_message_by_user(db: Session, user_id: int):
     return db.query(Message).filter(Message.user_id == user_id, Message.role == "assistant").order_by(Message.created_at.desc()).first()
