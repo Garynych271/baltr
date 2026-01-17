@@ -32,7 +32,9 @@ def read_root():
 
 @app.on_event("startup")
 async def startup_event():
+    print("STARTUP: Creating coach_loop task...", flush=True)
     asyncio.create_task(coach_loop())
+    print("STARTUP: Task created!", flush=True)
 
 
 

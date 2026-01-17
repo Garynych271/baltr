@@ -1,6 +1,6 @@
 from app.schemas.coach import CoachInput
 from datetime import datetime, date
-from random import random
+import random
 
 
 def render_text(ci: CoachInput) -> str:
