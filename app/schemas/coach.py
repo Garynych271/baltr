@@ -28,6 +28,12 @@ class CoachHabit(BaseModel):
     streak: int
     last_done_at: Optional[datetime] = None
 
+class CoachMessage(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    user_id: int
+    role: str
+    text: str
 
 class CoachInput(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -40,4 +46,5 @@ class CoachInput(BaseModel):
     tasks: List[CoachTask] = Field(default_factory=list)
     deadlines: List[CoachDeadline] = Field(default_factory=list)
     habits: List[CoachHabit] = Field(default_factory=list)
+    messages: List[CoachMessage] = Field(default_factory=list)
 
