@@ -1,5 +1,6 @@
 from app.schemas.coach import CoachInput
 from datetime import datetime, date
+from random import random
 
 
 def render_text(ci: CoachInput) -> str:
@@ -61,6 +62,23 @@ def render_prompt(ci: CoachInput) -> str:
             prompt += f"- {h.name} | победная серия: {h.streak}\n"
     else:
         prompt += "привычки не найдены\n"
-    prompt += "Сформируй сообщение на следующие 4 часа: 1 главный фокус + 1–3 шага"
+
+    prompt += "\n--- ПОСЛЕДНИЕ СООБЩЕНИЯ В ЧАТЕ ---\n"
+    if ci.messages:
+        for m in ci.messages:
+            role_label = "Пользователь" if m.role == "user" else "Ты (Балтр)"
+            prompt += f"{role_label}: {m.text}\n"
+    else:
+        prompt += "(Диалог только начинается)\n"
+
+    add_hook = random.random() < 0.75
+    hook_instruction = " Обязательно закончи сообщение коротким мотивирующим вопросом-крючком." if add_hook else ""
+
+    prompt += (
+        f"\nЗАДАНИЕ: Сформируй ответное сообщение. Будь краток, воодушевляй."
+        f" Если пользователь задал вопрос или что-то рассказал в последних сообщениях — ответь на это."
+        f" В остальном сфокусируй его на 1 главной задаче из списка.{hook_instruction}"
+    )
+    
     return prompt
 

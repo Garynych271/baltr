@@ -3,9 +3,6 @@
 ## Backlog
 
 ## Doing
-- [ ] Logic: Split Proactive/Reactive triggers in coach loop
-    - [ ] If last message is 'user' -> respond immediately.
-    - [ ] If last message is 'assistant' -> wait 4h before nudging.
 
 ## Review
 
@@ -18,3 +15,6 @@
     - [ ] Logic: ensure `is_delivery_blocked` is cleared on any user input.
     - [ ] Context: update `build_coach_input` to include short-term history (last 10 msgs).
     - [ ] Prompt: update LLM rendering to support conversation history format.
+- [ ] Logic: Split Proactive/Reactive triggers in coach loop
+    - [ ] If last message is 'user' -> respond immediately.
+    - [ ] If last message is 'assistant' -> wait 4h before nudging.

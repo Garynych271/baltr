@@ -46,5 +46,5 @@ class CoachInput(BaseModel):
     tasks: List[CoachTask] = Field(default_factory=list)
     deadlines: List[CoachDeadline] = Field(default_factory=list)
     habits: List[CoachHabit] = Field(default_factory=list)
-    messages: List
+    messages: List[CoachMessage] = Field(default_factory=list)
 
