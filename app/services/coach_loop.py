@@ -17,7 +17,6 @@ async def coach_loop():
         db = SessionLocal()
         try:
             users = get_users(db)
-            print(f"DEBUG: Нашел в базе {len(users)} пользователей", flush=True)
             """
             if DEV_USER_ID is not None:
                 users = [u for u in users if u.id == DEV_USER_ID]

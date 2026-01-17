@@ -23,7 +23,7 @@ def create_outbox(db: Session, user_id: int, text: str) -> OutboxMessage:
 def claim_pending(db: Session) -> list[OutboxMessage]:
     MAX_ATTEMPTS = 5
     LEASE_TIMEOUT = timedelta(minutes=15)
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     lease_deadline = now - LEASE_TIMEOUT
 
     items = db.query(OutboxMessage).filter(

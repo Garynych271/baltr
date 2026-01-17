@@ -51,7 +51,7 @@ async def handle_outbox_item(db: Session, item):
         db.commit()
     except Exception as e:
         item.attempts += 1
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         item.next_attempt_at = now + timedelta(seconds=10) * item.attempts
         err = str(e).lower()
         if any(p in err for p in error_list):
