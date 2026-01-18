@@ -16,6 +16,7 @@ DEV_USER_ID = int(DEV_USER_ID) if DEV_USER_ID else None
 from app.crud.outbox_message import claim_pending
 
 from telegram import Bot
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 if not TOKEN:
     raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
@@ -40,7 +41,23 @@ async def handle_outbox_item(db: Session, item):
         chat_id = item.user.telegram_chat_id
         if not chat_id:
             raise RuntimeError("telegram_chat_id is not set")
-        msg = await bot.send_message(chat_id = chat_id, text = item.text)
+
+        reply_markup = None
+        if item.payload:
+            action_type = item.payload.get("type")
+
+            btn_text = "подтверждаешь?"
+            if action_type == "task":
+                btn_text = "создать задачу"
+            elif action_type == "habit":
+                btn_text = "создать привычку"
+            elif action_type == "deadline":
+                btn_text = "создать дедлайн"            
+            button = InlineKeyboardButton(text = btn_text, callback_data=f"{action_type}:{item.id}")
+            reply_markup = InlineKeyboardMarkup([[button]])
+
+        msg = await bot.send_message(chat_id = chat_id, text = item.text, reply_markup = reply_markup)
+
         item.status = "sent"
         message_data = MessageCreate(
             user_id=item.user_id,

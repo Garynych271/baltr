@@ -2,18 +2,36 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_
 from app.models.OutboxMessage import OutboxMessage
 from datetime import datetime, timedelta, timezone
+import json
 
+def get_outbox_item(db: Session, outbox_id: int) -> OutboxMessage | None:
+    return db.query(OutboxMessage).filter(OutboxMessage.id == outbox_id).first()
 
 def has_inflight(db: Session, user_id: int) -> bool:
     user = db.query(OutboxMessage).filter(OutboxMessage.user_id == user_id, OutboxMessage.status.in_(["pending", "processing", "failed"])).first()
     return user is not None
-    
-def create_outbox(db: Session, user_id: int, text: str) -> OutboxMessage:
+
+def create_outbox(db: Session, user_id: int, raw_text: str) -> OutboxMessage:
+    user_message = raw_text
+    instruction_data = None
+
+    if "---DATA---" in raw_text:
+        parts = raw_text.split("---DATA---")
+        user_message = parts[0].strip()
+        json_str = parts[1].strip()
+        
+        try:
+            instruction_data = json.loads(json_str)
+        except Exception as e:
+            print(f"ошибка парсинга json от ии: {e}")
+            user_message = raw_text 
+
     outbox = OutboxMessage(
         user_id=user_id,
-        text=text,
+        text=user_message,
         status="pending",
-        attempts = 0,
+        attempts=0,
+        payload=instruction_data  
     )
     db.add(outbox)
     db.commit()
@@ -42,7 +60,6 @@ def claim_pending(db: Session) -> list[OutboxMessage]:
     return items 
 
     
-
 
 
 

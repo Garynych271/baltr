@@ -6,9 +6,18 @@ from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 import app.models
 from app.db.session import SessionLocal
+
 from app.crud.message import get_messages_by_user, create_message
 from app.crud.user import get_user_by_telegram_user_id, create_user_from_telegram, update_telegram_chat_id, get_user
+from app.crud.task import create_task, get_task
+from app.crud.deadline import create_deadline
+from app.crud.habit import create_habit
+from app.crud.outbox_message import get_outbox_item
+
 from app.schemas.message import MessageCreate
+from app.schemas.task import TaskCreate
+from app.schemas.habit import HabitCreate
+from app.schemas.deadline import DeadlineCreate
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 if not TOKEN:
@@ -56,6 +65,80 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             await update.message.reply_text("отправил пустое сообщение? а ты забавный")
         db.commit()
+    finally:
+        db.close()
+
+async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    db = SessionLocal()
+    tg_user_id = update.effective_user.id
+    user = get_user_by_telegram_user_id(db, tg_user_id)
+    try:
+        query = update.callback_query
+        callback_data = query.data.split(":")
+        if callback_data[0] == "task":
+            outbox_item = callback_data[1]
+            item = get_outbox_item(db, outbox_item)
+            if not item or not item.payload:
+                await query.answer("Уже обработано")
+                query.edit_message_text(text="готово")
+                return
+            task = item.payload
+            task_data = TaskCreate(
+                user_id=tg_user_id,
+                title=task.get("title"),
+                description=task.get("description"),
+                due_date=task.get("due_date"),
+                status=task.get("status")
+            )
+            item.payload = None
+            create_task(db, task_data)
+            await query.answer("Задача добавлена!")
+            await query.edit_message_text(text=f" Задача '{task_data.title}' создана.")
+
+        elif callback_data[0] == "habit":
+            outbox_id = callback_data[1]
+            item = get_outbox_item(db, outbox_id)
+            
+            if not item or not item.payload:
+                await query.answer("Уже создано")
+                await query.edit_message_text(text="Привычка уже в списке.")
+                return
+
+            payload = item.payload
+            habit_data = HabitCreate(
+                user_id=tg_user_id,
+                name=payload.get("name") or payload.get("title"),
+                frequency=payload.get("frequency", "daily")
+            )
+            item.payload = None
+            create_habit(db, habit_data)
+            
+            await query.answer("Привычка добавлена!")
+            await query.edit_message_text(text=f"привычка '{habit_data.name}' создана")
+        elif callback_data[0] == "deadline":
+            outbox_id = callback_data[1]
+            item = get_outbox_item(db, outbox_id)
+            
+            if not item or not item.payload:
+                await query.answer("Уже создано")
+                await query.edit_message_text(text="Дедлайн уже установлен.")
+                return
+
+            payload = item.payload
+            deadline_data = DeadlineCreate(
+                user_id=tg_user_id,
+                title=payload.get("title"),
+                due_date=payload.get("due_date"),
+                status=payload.get("status", "active")
+            )
+            item.payload = None
+            create_deadline(db, deadline_data)
+
+            await query.answer("Дедлайн зафиксирован!")
+            await query.edit_message_text(text=f"дедлайн '{deadline_data.title}' добавлен.")
+    except Exception as e:
+        db.rollback()
+        print(e)
     finally:
         db.close()
 

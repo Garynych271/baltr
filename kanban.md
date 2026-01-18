@@ -3,6 +3,12 @@
 ## Backlog
 
 ## Doing
+- [ ] Feature: AI Agency (Write access)
+    - [ ] Prompt Engineering: Добавить в render_prompt инструкцию по разметке намерений (создание задач/привычек).
+    - [ ] Intent Parser: Реализовать логику поиска JSON или тегов в ответе LLM внутри handle_message.
+    - [ ] Interactive Delivery: Добавить в OutboxMessage поддержку кнопок (чтобы доставщик знал, что к тексту нужно прикрепить InlineKeyboardMarkup).
+    - [ ] Callback Handler: Создать обработчик нажатия кнопки, который вызывает те самые «холостые» круды (например, create_task).
+    - [ ] Feedback Loop: Сделать так, чтобы после нажатия кнопки Балтр присылал подтверждение: «Записал, легенда!».
 
 ## Review
 
