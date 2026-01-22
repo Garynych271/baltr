@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
+from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters, CallbackQueryHandler
 import app.models
 from app.db.session import SessionLocal
 
@@ -80,11 +80,11 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             item = get_outbox_item(db, outbox_item)
             if not item or not item.payload:
                 await query.answer("Уже обработано")
-                query.edit_message_text(text="готово")
+                await query.edit_message_text(text="готово")
                 return
             task = item.payload
             task_data = TaskCreate(
-                user_id=tg_user_id,
+                user_id=user.id,
                 title=task.get("title"),
                 description=task.get("description"),
                 due_date=task.get("due_date"),
@@ -106,7 +106,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             payload = item.payload
             habit_data = HabitCreate(
-                user_id=tg_user_id,
+                user_id=user.id,
                 name=payload.get("name") or payload.get("title"),
                 frequency=payload.get("frequency", "daily")
             )
@@ -121,12 +121,12 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             
             if not item or not item.payload:
                 await query.answer("Уже создано")
-                await query.edit_message_text(text="Дедлайн уже установлен.")
+                await query.edit_message_text(text="временной пакт активирован")
                 return
 
             payload = item.payload
             deadline_data = DeadlineCreate(
-                user_id=tg_user_id,
+                user_id=user.id,
                 title=payload.get("title"),
                 due_date=payload.get("due_date"),
                 status=payload.get("status", "active")
@@ -134,7 +134,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             item.payload = None
             create_deadline(db, deadline_data)
 
-            await query.answer("Дедлайн зафиксирован!")
+            await query.answer("время закапало, спеши")
             await query.edit_message_text(text=f"дедлайн '{deadline_data.title}' добавлен.")
     except Exception as e:
         db.rollback()
@@ -148,6 +148,7 @@ def main():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    app.add_handler(CallbackQueryHandler(handle_callback))
     app.run_polling()
 
 if __name__ == "__main__":
