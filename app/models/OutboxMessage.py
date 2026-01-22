@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, DateTime, String, ForeignKey, Text, func
+from sqlalchemy import Column, Integer, DateTime, String, ForeignKey, Text, func, JSON
 from sqlalchemy.orm import relationship
 from app.db.session import Base
 
@@ -14,6 +14,7 @@ class OutboxMessage(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     next_attempt_at = Column(DateTime, server_default=func.now(), nullable=False)
+    payload = Column(JSON, nullable=True)
     user = relationship("User", back_populates="outbox_messages")    
 
 
