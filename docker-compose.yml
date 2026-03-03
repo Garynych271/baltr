@@ -1,0 +1,62 @@
+version: '3.7'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_PASSWORD: 12345678
+      POSTGRES_USER: postgres
+      POSTGRES_DB: baltr_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d baltr_db"]
+      interval: 5s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+
+  bot: 
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:12345678@db:5432/baltr_db
+    command: python -m app.telegram.bot
+    volumes:
+     - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    restart: unless-stopped
+  coach: 
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:12345678@db:5432/baltr_db
+    command: uvicorn app.main:app --reload
+    volumes:
+     - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+
+  delivery: 
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:12345678@db:5432/baltr_db
+    command: python -m app.services.delivery_loop
+    volumes:
+     - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

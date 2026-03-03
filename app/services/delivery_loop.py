@@ -38,6 +38,7 @@ error_list = ["bot was blocked",
 
 async def handle_outbox_item(db: Session, item):
     try:
+        MAX_ATTEMPTS = 5
         chat_id = item.user.telegram_chat_id
         if not chat_id:
             raise RuntimeError("telegram_chat_id is not set")
@@ -69,13 +70,21 @@ async def handle_outbox_item(db: Session, item):
     except Exception as e:
         item.attempts += 1
         now = datetime.now(timezone.utc)
-        item.next_attempt_at = now + timedelta(seconds=10) * item.attempts
         err = str(e).lower()
+
         if any(p in err for p in error_list):
             item.status = "dead"
+            item.next_attempt_at = None
             item.user.is_delivery_blocked = True
+
+        elif item.attempts >= MAX_ATTEMPTS:
+            item.status = "dead"
+            item.next_attempt_at = None
+
         else:
             item.status = "failed"
+            item.next_attempt_at = now + timedelta(seconds=10) * item.attempts
+            
         item.last_error = str(e)
         db.commit()
 
