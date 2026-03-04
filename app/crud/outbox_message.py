@@ -8,7 +8,12 @@ def get_outbox_item(db: Session, outbox_id: int) -> OutboxMessage | None:
     return db.query(OutboxMessage).filter(OutboxMessage.id == outbox_id).first()
 
 def has_inflight(db: Session, user_id: int) -> bool:
-    user = db.query(OutboxMessage).filter(OutboxMessage.user_id == user_id, OutboxMessage.status.in_(["pending", "processing", "failed"])).first()
+    MAX_ATTEMPTS = 5
+    user = db.query(OutboxMessage).filter(OutboxMessage.user_id == user_id, 
+    or_(OutboxMessage.status.in_(["pending", "processing"]), 
+         and_(OutboxMessage.status == "failed", OutboxMessage.attempts < MAX_ATTEMPTS) 
+         )
+         ).first()
     return user is not None
 
 def create_outbox(db: Session, user_id: int, raw_text: str) -> OutboxMessage:

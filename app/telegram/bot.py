@@ -2,6 +2,9 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
+import logging
+from telegram.ext import Application, ContextTypes
+
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters, CallbackQueryHandler
 import app.models
@@ -18,6 +21,11 @@ from app.schemas.message import MessageCreate
 from app.schemas.task import TaskCreate
 from app.schemas.habit import HabitCreate
 from app.schemas.deadline import DeadlineCreate
+
+from app.tasks import *
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 if not TOKEN:
@@ -49,7 +57,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         user = get_user_by_telegram_user_id(db, tg_user_id)
         if user is None:
-            return await update.message.reply_text("кем ты ни был, привет, давай знакомится? жми start команду")
+            return await update.message.reply_text("кем ты ни был, привет, давай знакомится? пиши команду start")
 
         if user and user.is_delivery_blocked:
             user.is_delivery_blocked = False
@@ -58,12 +66,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if user_text:
                 message_data = MessageCreate(
                     user_id=user.id, 
-                    role="user", 
+                    role="user",
                     text=user_text
                     )   
                 create_message(db, message_data, commit=False)
         else:
             await update.message.reply_text("отправил пустое сообщение? а ты забавный")
+        generate_coach_reply.delay(user.id)
         db.commit()
     finally:
         db.close()
@@ -143,13 +152,20 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         db.close()
 
 
+async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
+    err = context.error
+    logger.exception("Unhandled %s: %s", type(err).__name__, err, exc_info=err)
+
 
 def main():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     app.add_handler(CallbackQueryHandler(handle_callback))
-    app.run_polling()
-
+    app.add_error_handler(error_handler)
+    print("bot started") 
+    logger.info("Starting bot polling...")
+    app.run_polling(drop_pending_updates=True) 
+    
 if __name__ == "__main__":
     main()

@@ -7,3 +7,8 @@ python-dotenv
 pydantic
 openai
 werkzeug
+python-telegram-bot
+email-validator
+celery
+redis
+

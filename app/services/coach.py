@@ -24,13 +24,13 @@ def send_text(db: Session, user_id: int):
     
     """
     text = render_text(ci)
-    print("сука5")
     """
     prompt = render_prompt(ci)
     
     try:
         text = llm_generate(prompt)
     except Exception as e:
+        print("LLM ERROR", repr(e), flush=True)
         text = render_text(ci)
     
     
