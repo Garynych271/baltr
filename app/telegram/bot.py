@@ -57,7 +57,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         user = get_user_by_telegram_user_id(db, tg_user_id)
         if user is None:
-            return await update.message.reply_text("кем ты ни был, привет, давай знакомится? жми команду start")
+            return await update.message.reply_text("кем ты ни был, привет, давай знакомится? пиши команду start")
 
         if user and user.is_delivery_blocked:
             user.is_delivery_blocked = False
@@ -66,7 +66,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if user_text:
                 message_data = MessageCreate(
                     user_id=user.id, 
-                    role="user", 
+                    role="user",
                     text=user_text
                     )   
                 create_message(db, message_data, commit=False)
